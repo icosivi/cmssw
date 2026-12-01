@@ -2,7 +2,7 @@
 #   cmsRun ETLTB2026_step1_cfg.py maxEvents=200 outputFile=ETLTB2026_step1.root
 # 5 GeV electron beam along +z, starting at z = BeamPosition, uniform 1 x 1 cm2 transverse profile centred on the
 # module centre, i.e. on the corner shared by the four LGAD sensors
-# (planes at z = 3000, 3200, 3400 mm, modules centred at x = 600 mm, in the CMS skeleton with full BTL)
+# (module centres at z = 3000, 3019.63 (on the other face of the Al plate of plane 1), 3200 mm, modules centred at x = 600 mm, in the CMS skeleton with full BTL)
 import FWCore.ParameterSet.Config as cms
 import FWCore.ParameterSet.VarParsing as VarParsing
 

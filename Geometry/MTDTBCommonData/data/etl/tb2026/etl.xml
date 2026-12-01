@@ -1,29 +1,37 @@
 <?xml version="1.0"?>
 <DDDefinition>
   <!--
-      ETL test beam 2026: three single-module planes along z.
+      ETL test beam 2026: three single-module planes along z, the first two mounted on the two faces of
+      the same aluminium plate (cooling plate "sandwich").
 
       The module is the ETL v11 one (Geometry/MTDCommonData/data/etl/v11/etl.xml): 2 half modules,
       each with 2 LGAD sensors of 16x16 pixels (1.3 mm pitch).
       All the planes use the "Back" flavour of the v11 module (base plate and LGAD sensors on the -z side of
-      the module), rotated by 180 deg around the y axis (rotation RY180): the readout electronics (service
-      hybrid, readout board, PCB, ETROC) face -z, so that a beam travelling along +z enters from the
-      electronics side and the base plate (AlN) and the thermal pad are on the downstream side.
-      An aluminium plate TBplate_Z thick (cooling plate), with the same transverse size as the module, is
-      placed downstream of each module, in contact with the thermal pad.
+      the module, readout electronics on the +z side).
+      Planes 1 and 3: the module is rotated by 180 deg around the y axis (rotation RY180): the readout
+      electronics (service hybrid, readout board, PCB, ETROC) face -z, so that a beam travelling along +z
+      enters from the electronics side, and an aluminium plate TBplate_Z thick (cooling plate), with the
+      same transverse size as the module, is placed downstream of the module, in contact with its thermal pad.
+      Plane 2: the module is not rotated and has no plate of its own: it is mounted on the downstream face
+      of the plate of plane 1, with its thermal pad in contact with the plate and the electronics facing +z.
+      Sequence along the beam: [electronics | module 1 | pad] Al [pad | module 2 | electronics] ... 
+      [electronics | module 3 | pad] Al.
 
       The container volumes keep the names and the hierarchy of the ETL v11 geometry, as required by
       ETLNumberingScheme and by the MTD numbering construction:
-        EndcapTimingLayer -> DiscNTiming -> DiscSector_[Front|Back]_N -> module_ServiceHybrid3_Back
+        EndcapTimingLayer -> DiscNTiming -> DiscSector_[Front|Back]_N -> module_ServiceHybrid3_Back[_noAl]
         -> Module_Back -> Half_Module_Back -> LGAD -> LGAD_active
+      (ETLNumberingScheme matches the level names by substring, so module_ServiceHybrid3_Back_noAl is
+      equivalent to module_ServiceHybrid3_Back)
       Mapping of the planes:
         plane 1 (z = TBplane1_z) : Disc1Timing / DiscSector_Front_1
-        plane 2 (z = TBplane2_z) : Disc1Timing / DiscSector_Back_1
+        plane 2 (z = TBplane2_z) : Disc1Timing / DiscSector_Back_1 (other face of the same disc, as in ETL)
         plane 3 (z = TBplane3_z) : Disc2Timing / DiscSector_Front_2
       The planes are placed in the CMS frame, inside the ETL envelope of the CMS skeleton used for the
       test beam simulations (caloBase:CALOECFront, from caloBase.xml in the same directory, extended along z
-      up to 3500 mm). The z positions refer to the centre of the module (the containers from
-      module_ServiceHybrid3_Back up are enlarged downstream only, to contain the Al plate); the modules are displaced along x
+      up to 3500 mm). The z positions refer to the centre of the module (the containers of planes 1 and 3
+      from module_ServiceHybrid3_Back up are enlarged downstream only, to contain the Al plate). To keep
+      plate and module 2 in contact, the containers below DiscNTiming have no clearance along z; the modules are displaced along x
       by TBmodule_x, since the ETL envelope is a ring around the beam axis (inner radius 285 mm).
       As for the full ETL, the CALOEC volume is placed also at -z (rotated by 180 deg), so the three planes
       are replicated at z < 0: they are not crossed by the beam, but they provide the second ETL endcap
@@ -40,15 +48,16 @@
   <ConstantsSection label="etl.xml" eval="true">
     <!-- Test beam layout -->
     <Constant name="TBplane1_z" value="3000.*mm"/>
-    <Constant name="TBplane2_z" value="3200.*mm"/>
-    <Constant name="TBplane3_z" value="3400.*mm"/>
+    <!-- plane 2 on the downstream face of the Al plate of plane 1 -->
+    <Constant name="TBplane2_z" value="[TBplane1_z]+[Module_Z]+[TBplate_Z]"/>
+    <Constant name="TBplane3_z" value="3200.*mm"/> <!-- 20 cm from plane 1 -->
     <Constant name="TBmodule_x" value="600.*mm"/>
     <Constant name="TBmargin" value="1.*mm"/> <!-- clearance added at each level of the container hierarchy -->
     <Constant name="TBplate_Z" value="12.*mm"/> <!-- Al plate downstream of each module -->
     <Constant name="TBassembly_Z" value="[Module_Z]+[TBplate_Z]"/> <!-- module + Al plate -->
     <Constant name="TBassembly_dz" value="0.5*[TBplate_Z]"/> <!-- centre of module + plate w.r.t. the module centre -->
     <Constant name="ETLcenter_z" value="0.5*([TBplane1_z]+[TBplane3_z])+[TBassembly_dz]"/>
-    <Constant name="Disc1center_z" value="0.5*([TBplane1_z]+[TBplane2_z])+[TBassembly_dz]"/>
+    <Constant name="Disc1center_z" value="0.5*([TBplane1_z]+[TBplane2_z])"/> <!-- = centre of the plate -->
     <Constant name="Disc2center_z" value="[TBplane3_z]+[TBassembly_dz]"/>
 
     <!-- Module, from ETL v11 -->
@@ -163,12 +172,14 @@
     <Box name="EndcapTimingLayer" dx="0.5*[Module_X]+4*[TBmargin]" dy="[Module_Y]+4*[TBmargin]"
          dz="0.5*([TBplane3_z]-[TBplane1_z])+0.5*[TBassembly_Z]+4*[TBmargin]"/>
     <Box name="Disc1Timing" dx="0.5*[Module_X]+3*[TBmargin]" dy="[Module_Y]+3*[TBmargin]"
-         dz="0.5*([TBplane2_z]-[TBplane1_z])+0.5*[TBassembly_Z]+3*[TBmargin]"/>
+         dz="0.5*([TBplane2_z]-[TBplane1_z])+0.5*[Module_Z]+3*[TBmargin]"/>
     <Box name="Disc2Timing" dx="0.5*[Module_X]+3*[TBmargin]" dy="[Module_Y]+3*[TBmargin]"
          dz="0.5*[TBassembly_Z]+3*[TBmargin]"/>
-    <Box name="DiscSector" dx="0.5*[Module_X]+2*[TBmargin]" dy="[Module_Y]+2*[TBmargin]" dz="0.5*[TBassembly_Z]+2*[TBmargin]"/>
+    <Box name="DiscSector" dx="0.5*[Module_X]+2*[TBmargin]" dy="[Module_Y]+2*[TBmargin]" dz="0.5*[TBassembly_Z]"/>
+    <Box name="DiscSector_noAl" dx="0.5*[Module_X]+2*[TBmargin]" dy="[Module_Y]+2*[TBmargin]" dz="0.5*[Module_Z]"/>
     <Box name="TBAlPlate" dx="0.5*[Module_X]" dy="[Module_Y]" dz="0.5*[TBplate_Z]"/>
-    <Box name="module_ServiceHybrid3" dx="0.5*[Module_X]+[TBmargin]" dy="[Module_Y]+[TBmargin]" dz="0.5*[TBassembly_Z]+[TBmargin]"/>
+    <Box name="module_ServiceHybrid3" dx="0.5*[Module_X]+[TBmargin]" dy="[Module_Y]+[TBmargin]" dz="0.5*[TBassembly_Z]"/>
+    <Box name="module_ServiceHybrid3_noAl" dx="0.5*[Module_X]+[TBmargin]" dy="[Module_Y]+[TBmargin]" dz="0.5*[Module_Z]"/>
 
     <!-- Module, from ETL v11 -->
     <Box name="Half_Module" dx="0.5*[Module_X]" dy="0.5*[Module_Y]" dz="0.5*[Module_Z]"/>
@@ -208,7 +219,7 @@
       <rMaterial name="materials:Air"/>
     </LogicalPart>
     <LogicalPart name="DiscSector_Back_1" category="unspecified">
-      <rSolid name="etl:DiscSector"/>
+      <rSolid name="etl:DiscSector_noAl"/>
       <rMaterial name="materials:Air"/>
     </LogicalPart>
     <LogicalPart name="DiscSector_Front_2" category="unspecified">
@@ -221,6 +232,10 @@
     </LogicalPart>
     <LogicalPart name="module_ServiceHybrid3_Back" category="unspecified">
       <rSolid name="etl:module_ServiceHybrid3"/>
+      <rMaterial name="materials:Air"/>
+    </LogicalPart>
+    <LogicalPart name="module_ServiceHybrid3_Back_noAl" category="unspecified">
+      <rSolid name="etl:module_ServiceHybrid3_noAl"/>
       <rMaterial name="materials:Air"/>
     </LogicalPart>
 
@@ -316,7 +331,7 @@
     <PosPart copyNumber="1">
       <rParent name="etl:Disc1Timing"/>
       <rChild name="etl:DiscSector_Back_1"/>
-      <Translation x="0.*mm" y="0.*mm" z="[TBplane2_z]+[TBassembly_dz]-[Disc1center_z]"/>
+      <Translation x="0.*mm" y="0.*mm" z="[TBplane2_z]-[Disc1center_z]"/>
     </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:Disc2Timing"/>
@@ -329,7 +344,7 @@
     </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:DiscSector_Back_1"/>
-      <rChild name="etl:module_ServiceHybrid3_Back"/>
+      <rChild name="etl:module_ServiceHybrid3_Back_noAl"/>
     </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:DiscSector_Front_2"/>
@@ -345,6 +360,10 @@
       <rParent name="etl:module_ServiceHybrid3_Back"/>
       <rChild name="etl:TBAlPlate"/>
       <Translation x="0.*mm" y="0.*mm" z="0.5*[Module_Z]"/>
+    </PosPart>
+    <PosPart copyNumber="1"> <!-- plane 2: not rotated, thermal pad on the -z side, against the plate of plane 1 -->
+      <rParent name="etl:module_ServiceHybrid3_Back_noAl"/>
+      <rChild name="etl:Module_Back"/>
     </PosPart>
 
     <!-- Module, from ETL v11 -->
